@@ -1,9 +1,8 @@
-import { Component } from "react";
-
+import { Component } from 'react';
 
 class Results extends Component {
   render() {
-    return <p>Results area</p>
+    return <p>Results area</p>;
   }
 }
 

@@ -1,45 +1,71 @@
-import js from "@eslint/js";
-import globals from "globals";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import react from "eslint-plugin-react";
-import tseslint from "typescript-eslint";
-import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
-import reactCompiler from "eslint-plugin-react-compiler";
+import js from '@eslint/js';
+import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import react from 'eslint-plugin-react';
+import reactCompiler from 'eslint-plugin-react-compiler';
+import tsParser from '@typescript-eslint/parser';
 
-export default defineConfig([
-  { ignores: ["dist"] },
+// Prettier интеграция для Flat Config
+import prettierPlugin from 'eslint-plugin-prettier';
+
+export default [
+  // Игнорируем dist
+  { ignores: ['dist'] },
+
   {
-    extends: [
-      js.configs.recommended,
-      ...tseslint.configs.strict,
-      eslintPluginPrettier,
-    ],
-    files: ["**/*.{ts,tsx}"],
+    files: ['**/*.{ts,tsx,js,jsx}'],
+
     languageOptions: {
+      parser: tsParser,
       ecmaVersion: 2020,
+      sourceType: 'module',
       globals: globals.browser,
+      parserOptions: {
+        ecmaFeatures: {
+          jsx: true,
+        },
+      },
     },
+
     plugins: {
       react,
-      "react-hooks": reactHooks,
-      "react-refresh": reactRefresh,
-      "react-compiler": reactCompiler,
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh,
+      'react-compiler': reactCompiler,
+      prettier: prettierPlugin,
     },
+
     rules: {
-      ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": [
-        "warn",
+      // Основные JS правила
+      ...js.configs.recommended.rules,
+
+      // React rules
+      'react/jsx-uses-react': 'error',
+      'react/jsx-uses-vars': 'error',
+      'react/react-in-jsx-scope': 'off',
+
+      // React Hooks
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+
+      // React Refresh
+      'react-refresh/only-export-components': [
+        'warn',
         { allowConstantExport: true },
       ],
-      "react-compiler/react-compiler": "error",
-      ...react.configs.recommended.rules,
-      ...react.configs["jsx-runtime"].rules,
+
+      // React Compiler
+      'react-compiler/react-compiler': 'error',
+
+      // Prettier rule для Flat Config
+      'prettier/prettier': ['error', { endOfLine: 'auto' }],
     },
+
     settings: {
       react: {
-        version: "detect",
+        version: 'detect',
       },
     },
   },
-])
+];

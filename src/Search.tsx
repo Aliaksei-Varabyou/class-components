@@ -1,9 +1,12 @@
-import { Component } from "react";
+import { Component } from 'react';
 
 class Search extends Component {
-
   render() {
-    return <p>Search Line</p>
+    return (
+      <div>
+        <p>Search Line</p>
+      </div>
+    );
   }
 }
 

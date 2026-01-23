@@ -1,44 +1,32 @@
 import { Component } from 'react';
-import { getAllCharacters } from './services/api';
 import { CardItem } from './CardItem';
+import type { Character } from './types';
 
-interface Character {
-  uid: string;
-  name: string;
-}
-type State = {
+type ResultProps = {
   data: Character[];
 };
 
-class Results extends Component {
-  state: State = {
-    data: [],
-  };
-
-  async componentDidMount(): Promise<void> {
-    const data = await getAllCharacters();
-    console.log(data);
-    this.setState({
-      data: data?.characters,
-    });
+class Results extends Component<ResultProps> {
+  constructor(props: ResultProps) {
+    super(props);
   }
 
   render() {
     return (
       <div>
-        <p>Results area</p>
+        <h2 className="font-bold text-2xl">Results area</h2>
         <div className="grid grid-cols-1">
-          <div className="grid grid-cols-2">
-            <div>Item name</div>
-            <div>Item description</div>
+          <div className="flex border-b-2 border-b-indigo-500">
+            <div className="flex-1">Item name</div>
+            <div className="flex-2">Item description</div>
           </div>
-          {this.state.data &&
-            this.state.data.map((item) => {
+          {Array.isArray(this.props.data) &&
+            this.props.data.map((item) => {
               return (
                 <CardItem
-                  key={item.uid}
+                  key={item._id}
                   name={item.name}
-                  description={item.uid}
+                  image={item.imageUrl}
                 />
               );
             })}

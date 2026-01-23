@@ -1,45 +1,40 @@
-const API_BASE = 'https://stapi.co/api/v1/rest/character/search';
+import type { Character } from '../types';
+
+const API_BASE = 'https://api.disneyapi.dev/character';
 
 interface CharactersResponse {
-  characters: [];
-  sort: {};
-  page: {};
+  data: Character[];
+  info: {};
 }
 
 export async function getAllCharacters(
-  page: number = 0
-): Promise<CharactersResponse | void> {
+  page: number = 1
+): Promise<Character[] | void> {
   try {
-    const response: Response = await fetch(`${API_BASE}?pageNumber=${page}`);
+    const response: Response = await fetch(
+      `${API_BASE}?page=${page}&pageSize=50`
+    );
     if (!response.ok) {
       throw new Error(`Response status: ${response.status}`);
     }
     const result: CharactersResponse = await response.json();
-    return result;
+    return result.data;
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
     console.log(message);
   }
 }
 
-export async function getCharacter(search: string): Promise<string | void> {
+export async function getCharacter(
+  search: string
+): Promise<Character[] | void> {
   try {
-    const response: Response = await fetch(API_BASE, {
-      method: 'POST',
-      body: JSON.stringify({
-        name: search,
-        deceased: true,
-        hologram: true,
-        fictionalCharacter: true,
-        mirror: true,
-        alternateReality: true,
-      }),
-    });
+    const response: Response = await fetch(`${API_BASE}?name=${search}`);
     if (!response.ok) {
       throw new Error(`Response status: ${response.status}`);
     }
-    const result = await response.json();
-    return result;
+    const result: CharactersResponse = await response.json();
+    return result.data;
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
     console.log(message);

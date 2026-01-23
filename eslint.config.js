@@ -40,6 +40,15 @@ export default [
       // Основные JS правила
       ...js.configs.recommended.rules,
 
+      // Allow unused variables that start with underscore
+      'no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+        },
+      ],
+
       // React rules
       'react/jsx-uses-react': 'error',
       'react/jsx-uses-vars': 'error',

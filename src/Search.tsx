@@ -1,18 +1,20 @@
 import React from 'react';
+import { getCharacter } from './services/api';
+import type { Character } from './types';
 
 const STORAGE_NAME = 'search';
 
-class Search extends React.Component {
-  state = {
-    value: '',
-  };
+type ResultsProps = {
+  changeData: (_data: Character[]) => void;
+};
+type ResultsState = {
+  value: string;
+};
 
-  componentDidMount(): void {
-    const data: string = localStorage.getItem(STORAGE_NAME) || '';
-    this.setState({
-      value: data,
-    });
-  }
+class Search extends React.Component<ResultsProps, ResultsState> {
+  state: ResultsState = {
+    value: localStorage.getItem(STORAGE_NAME) || '',
+  };
 
   handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     this.setState({
@@ -20,8 +22,28 @@ class Search extends React.Component {
     });
   };
 
-  handleClick = (): void => {
-    localStorage.setItem(STORAGE_NAME, this.state.value);
+  handleClick = async (): Promise<void> => {
+    try {
+      const prevValue = localStorage.getItem(STORAGE_NAME);
+      const currentValue = this.state.value.trim();
+      if (prevValue !== currentValue) {
+        localStorage.setItem(STORAGE_NAME, currentValue);
+        const data: Character[] | void = await getCharacter(currentValue);
+        if (data) {
+          this.props.changeData(data);
+        }
+      }
+    } catch (e) {
+      console.log('Search failed: ', e);
+    }
+  };
+
+  handleKeyDown = async (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ): Promise<void> => {
+    if (e.key === 'Enter') {
+      await this.handleClick();
+    }
   };
 
   render() {
@@ -32,8 +54,15 @@ class Search extends React.Component {
           className="bg-white mx-4 py-1 px-3 w-1/2 text-black"
           value={this.state.value}
           onChange={this.handleChange}
+          onKeyDown={this.handleKeyDown}
         />
-        <button onClick={this.handleClick}>Search</button>
+        <button
+          type="button"
+          onClick={this.handleClick}
+          disabled={!this.state.value.trim()}
+        >
+          Search
+        </button>
       </div>
     );
   }

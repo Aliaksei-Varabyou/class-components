@@ -6,6 +6,7 @@ const STORAGE_NAME = 'search';
 
 type ResultsProps = {
   changeData: (_data: Character[]) => void;
+  changeLoading: (_value: boolean) => void;
 };
 type ResultsState = {
   value: string;
@@ -24,6 +25,7 @@ class Search extends React.Component<ResultsProps, ResultsState> {
 
   handleClick = async (): Promise<void> => {
     try {
+      this.props.changeLoading(true);
       const prevValue = localStorage.getItem(STORAGE_NAME);
       const currentValue = this.state.value.trim();
       if (prevValue !== currentValue) {
@@ -35,6 +37,8 @@ class Search extends React.Component<ResultsProps, ResultsState> {
       }
     } catch (e) {
       console.log('Search failed: ', e);
+    } finally {
+      this.props.changeLoading(false);
     }
   };
 
